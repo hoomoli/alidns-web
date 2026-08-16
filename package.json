@@ -1,0 +1,30 @@
+{
+  "name": "aliyun-dns-admin",
+  "version": "0.0.1",
+  "description": "A zero-dependency local web interface for managing allowlisted Alibaba Cloud DNS records.",
+  "license": "Apache-2.0",
+  "author": "hoomoli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoomoli/alidns-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hoomoli/alidns-web/issues"
+  },
+  "homepage": "https://github.com/hoomoli/alidns-web#readme",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check aliyun-dns.mjs && node --check public/app.js && node --check public/i18n.js",
+    "test": "node --test",
+    "policy": "bash scripts/check-repository-policy.sh && bash scripts/check-sensitive-files.sh",
+    "policy:test": "bash scripts/check-repository-policy-tests.sh && bash scripts/check-sensitive-files-tests.sh && bash scripts/check-git-policy-tests.sh && bash scripts/scan-git-secrets-tests.sh",
+    "policy:history": "bash scripts/check-git-policy.sh",
+    "secrets:staged": "bash scripts/scan-staged-secrets.sh",
+    "secrets:history": "bash scripts/scan-git-secrets.sh"
+  }
+}

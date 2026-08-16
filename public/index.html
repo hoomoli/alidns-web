@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title data-i18n="page.title">Alibaba Cloud DNS Admin</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand-mark" aria-hidden="true">DNS</div>
+      <div>
+        <p class="eyebrow" data-i18n="app.consoleLabel">ALIYUN DNS CONSOLE</p>
+        <h1 data-i18n="app.heading">DNS Record Management</h1>
+      </div>
+      <div class="header-actions">
+        <div class="connection-state" id="connectionState">
+          <span class="state-dot"></span>
+          <span>Waiting for connection</span>
+        </div>
+        <button class="language-toggle" id="languageToggle" type="button"
+          aria-label="Switch to Chinese">&#x4e2d;&#x6587; / EN</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="control-panel" data-i18n-aria-label="filters.label" aria-label="Query controls">
+        <label>
+          <span data-i18n="filters.domain">Domain</span>
+          <select id="domainSelect"></select>
+        </label>
+        <label class="token-field" id="tokenField" hidden>
+          <span data-i18n="filters.token">Admin token</span>
+          <input id="adminToken" type="password" autocomplete="current-password" data-i18n-placeholder="filters.tokenPlaceholder" placeholder="Enter the server admin token" />
+        </label>
+        <label class="search-field">
+          <span data-i18n="filters.search">Filter records</span>
+          <input id="recordFilter" type="search" data-i18n-placeholder="filters.searchPlaceholder" placeholder="Host, type, or target" />
+        </label>
+        <button class="button button-secondary" id="refreshButton" type="button" data-i18n="actions.refresh">Refresh</button>
+        <button class="button button-primary" id="createButton" type="button" data-i18n="actions.create">Add record</button>
+      </section>
+
+      <section class="summary-grid" data-i18n-aria-label="summary.label" aria-label="Record summary">
+        <article>
+          <span data-i18n="summary.total">All records</span>
+          <strong id="totalCount">—</strong>
+        </article>
+        <article>
+          <span data-i18n="summary.enabled">Enabled</span>
+          <strong id="enabledCount">—</strong>
+        </article>
+        <article>
+          <span data-i18n="summary.disabled">Disabled</span>
+          <strong id="disabledCount">—</strong>
+        </article>
+      </section>
+
+      <section class="records-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow" data-i18n="records.eyebrow">ZONE RECORDS</p>
+            <h2 id="recordsTitle" data-i18n="records.heading">DNS records</h2>
+          </div>
+          <p id="lastUpdated" data-i18n="records.notQueried">Not queried yet</p>
+        </div>
+
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="records.host">Host</th>
+                <th data-i18n="records.type">Type</th>
+                <th data-i18n="records.value">Value</th>
+                <th data-i18n="records.line">Line</th>
+                <th data-i18n="records.ttl">TTL</th>
+                <th data-i18n="records.status">Status</th>
+                <th class="actions-column" data-i18n="records.actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recordRows"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState">
+            <strong data-i18n="empty.initialTitle">No records loaded</strong>
+            <span data-i18n="empty.initialBody">Select a domain and refresh the records.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="recordDialog">
+      <form id="recordForm" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow" data-i18n="dialog.eyebrow">DNS RECORD</p>
+            <h2 id="dialogTitle" data-i18n="dialog.createTitle">Add DNS record</h2>
+          </div>
+          <button class="icon-button" id="closeDialogButton" type="button" data-i18n-aria-label="dialog.close" aria-label="Close">×</button>
+        </div>
+        <input id="recordId" type="hidden" />
+        <input id="recordLine" type="hidden" value="default" />
+        <div class="form-grid">
+          <label>
+            <span data-i18n="dialog.host">Host</span>
+            <input id="recordRR" required maxlength="253" data-i18n-placeholder="dialog.hostPlaceholder" placeholder="For example, www; use @ for the zone apex" />
+          </label>
+          <label>
+            <span data-i18n="dialog.type">Record type</span>
+            <select id="recordType" required>
+              <option value="A">A</option>
+              <option value="AAAA">AAAA</option>
+              <option value="CNAME">CNAME</option>
+              <option value="TXT">TXT</option>
+              <option value="MX">MX</option>
+              <option value="NS">NS</option>
+              <option value="SRV">SRV</option>
+              <option value="CAA">CAA</option>
+            </select>
+          </label>
+          <label class="full-width">
+            <span data-i18n="dialog.value">Record value</span>
+            <textarea id="recordValue" required maxlength="2048" rows="3" data-i18n-placeholder="dialog.valuePlaceholder" placeholder="For example, 192.0.2.10"></textarea>
+          </label>
+          <label>
+            <span data-i18n="dialog.ttl">TTL (seconds)</span>
+            <input id="recordTTL" type="number" min="1" max="86400" step="1" value="600" required />
+          </label>
+          <label id="priorityField" hidden>
+            <span data-i18n="dialog.priority">MX priority</span>
+            <input id="recordPriority" type="number" min="1" max="50" step="1" value="10" />
+          </label>
+        </div>
+        <p class="form-note" data-i18n="dialog.note">After saving, the server calls the Alibaba Cloud DNS API and reads the record back to confirm the result.</p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" id="cancelDialogButton" type="button" data-i18n="dialog.cancel">Cancel</button>
+          <button class="button button-primary" id="saveButton" type="submit" data-i18n="dialog.save">Save record</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
